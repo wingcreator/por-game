@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azulejo 葡光冒險 - 葡語自學遊戲王國</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        azulejo: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0055a5',
+                            600: '#004485',
+                            700: '#003366',
+                            800: '#002244',
+                        },
+                        terracotta: {
+                            400: '#e07a5f',
+                            500: '#d95d39',
+                            600: '#b84421',
+                        },
+                        gold: {
+                            400: '#f4d35e',
+                            500: '#f1c40f',
+                            600: '#d4ac0d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Playfair Display (Portuguese vibe) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom scrollbar for azulejo theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0055a5;
+            border-radius: 4px;
+        }
+        /* Azulejo Pattern Background simulation */
+        .azulejo-pattern {
+            background-color: #f0f7ff;
+            background-image: radial-gradient(#0055a5 1px, transparent 1px), radial-gradient(#0055a5 1px, #f0f7ff 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            opacity: 0.08;
+        }
+        /* Card flip effect */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+<header class="bg-gradient-to-r from-azulejo-700 via-azulejo-500 to-terracotta-500 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-inner">
+                <i class="fa-solid fa-compass text-azulejo-600 text-2xl animate-spin-slow"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold font-serif tracking-wide">Azulejo 葡光冒險</h1>
+                <p class="text-xs text-blue-100 font-sans tracking-widest uppercase">Aventura de Português</p>
+            </div>
+        </div>
+
+        <!-- Mini Stats Dash (Achiever Loop) -->
+        <div class="flex items-center space-x-6 mt-2 sm:mt-0">
+            <!-- Streak -->
+            <div class="flex items-center space-x-1.5" title="每日學習連續天數">
+                <i class="fa-solid fa-fire text-amber-500 text-lg animate-pulse"></i>
+                <span id="stat-streak" class="font-bold text-lg">1</span>
+                <span class="text-xs text-blue-100">天</span>
+            </div>
+            <!-- Coins / Azulejos -->
+            <div class="flex items-center space-x-1.5" title="蔚藍金幣 (可用於購買解鎖地圖與道具)">
+                <i class="fa-solid fa-coins text-gold-400 text-lg"></i>
+                <span id="stat-coins" class="font-bold text-lg">150</span>
+            </div>
+            <!-- Level & XP Bar -->
+            <div class="flex items-center space-x-2">
+                <div class="text-right">
+                    <p class="text-xs text-blue-200">等級 <span id="stat-level" class="font-bold text-white">1</span></p>
+                    <p class="text-[10px] text-terracotta-100"><span id="stat-xp">30</span>/100 XP</p>
+                </div>
+                <div class="w-24 bg-azulejo-800 rounded-full h-2 overflow-hidden shadow-inner border border-azulejo-600">
+                    <div id="stat-xp-bar" class="bg-gradient-to-r from-gold-400 to-terracotta-400 h-full transition-all duration-500" style="width: 30%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between md:justify-start space-x-1 md:space-x-4 overflow-x-auto py-1">
+        <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" class="px-4 py-3 font-semibold text-sm border-b-2 border-azulejo-500 text-azulejo-600 transition-colors flex items-center space-x-2 whitespace-nowrap">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>冒險地圖</span>
+        </button>
+        <button onclick="switchTab('games')" id="btn-tab-games" class="px-4 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-azulejo-500 transition-colors flex items-center space-x-2 whitespace-nowrap">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>競技遊樂場</span>
+        </button>
+        <button onclick="switchTab('ai-buddy')" id="btn-tab-ai-buddy" class="px-4 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-azulejo-500 transition-colors flex items-center space-x-2 whitespace-nowrap">
+            <i class="fa-solid fa-comments-dollar"></i>
+            <span>AI 咖啡廳對話模擬</span>
+        </button>
+        <button onclick="switchTab('achievements')" id="btn-tab-achievements" class="px-4 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-500 hover:text-azulejo-500 transition-colors flex items-center space-x-2 whitespace-nowrap">
+            <i class="fa-solid fa-medal"></i>
+            <span>榮譽殿堂</span>
+        </button>
+    </div>
+</nav>
+
+<!-- Main Container -->
+<main class="flex-grow max-w-7xl w-full mx-auto p-4 relative">
+    <div class="absolute inset-0 azulejo-pattern pointer-events-none rounded-3xl"></div>
+
+    <!-- Custom Dialog box instead of alert() -->
+    <div id="custom-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border-l-4 border-gold-500">
+            <span id="toast-icon" class="text-gold-400 text-lg"><i class="fa-solid fa-circle-check"></i></span>
+            <span id="toast-message" class="font-medium text-sm">恭喜！解鎖了新關卡。</span>
+        </div>
+    </div>
+
+    <div id="tab-dashboard" class="tab-content block space-y-6 animate-fade-in">
+        <!-- Welcoming Jumbotron -->
+        <div class="bg-gradient-to-r from-blue-950 to-azulejo-800 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 opacity-10 transform translate-x-12 -translate-y-12">
+                <i class="fa-solid fa-chess-knight text-[250px]"></i>
+            </div>
+            <div class="relative z-10 max-w-2xl">
+                <span class="bg-terracotta-500 text-white text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">冒險啟航</span>
+                <h2 class="text-3xl font-bold font-serif mt-2">Bem-vindo, 冒險者！</h2>
+                <p class="text-blue-100 mt-2 text-sm sm:text-base leading-relaxed">
+                    這裡是以「葡萄牙蔚藍瓷磚畫（Azulejo）」為名的葡語修煉場。透過航行於四大葡萄牙文化名城，你將從一個語法新手，成長為在里斯本街頭暢談的葡語大師！
+                </p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="quickStart()" class="bg-gold-500 hover:bg-gold-600 text-slate-900 px-5 py-2.5 rounded-xl font-bold text-sm transition-transform hover:scale-105 shadow-md flex items-center space-x-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>快速開始下一關</span>
+                    </button>
+                    <button onclick="switchTab('ai-buddy')" class="bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center space-x-2">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>AI 智能語伴練習</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Map Grid -->
+        <h3 class="text-xl font-bold font-serif text-azulejo-800 flex items-center space-x-2">
+            <i class="fa-solid fa-map-marked-alt text-terracotta-500"></i>
+            <span>文化地圖大冒險</span>
+        </h3>
+
+        <!-- Interactive Path map -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Lisboa (Level 1) -->
+            <div class="bg-white border-2 border-azulejo-500 rounded-2xl p-5 shadow-lg relative flex flex-col justify-between hover:shadow-2xl transition-all duration-300">
+                <div class="absolute -top-3 right-4 bg-azulejo-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">起點</div>
+                <div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-landmark-flag text-azulejo-600 text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">1. 里斯本之光 (Greetings)</h4>
+                    <p class="text-slate-500 text-xs mt-1">學習必備問候、自我介紹與禮貌用語。</p>
+                    <div class="mt-4 bg-slate-100 rounded-lg p-2.5 text-xs text-slate-600 space-y-1">
+                        <div><strong class="text-azulejo-600">單字：</strong>Olá, Bom dia, Obrigado</div>
+                        <div><strong class="text-azulejo-600">文法：</strong>Ser 動詞 (我是)</div>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-emerald-600 text-xs font-bold flex items-center"><i class="fa-solid fa-circle-check mr-1"></i> 已解鎖</span>
+                    <button onclick="startMission(1)" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow transition-transform active:scale-95">進入挑戰</button>
+                </div>
+            </div>
+
+            <!-- Porto (Level 2) -->
+            <div id="card-level-2" class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm relative flex flex-col justify-between hover:shadow-xl transition-all duration-300">
+                <div class="absolute -top-3 right-4 bg-gold-500 text-slate-900 text-xs px-2 py-0.5 rounded-full font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-lock"></i><span>50 幣解鎖</span>
+                </div>
+                <div class="opacity-70" id="card-level-2-content">
+                    <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-wine-glass text-amber-600 text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">2. 波爾圖盛宴 (Food & Restaurant)</h4>
+                    <p class="text-slate-500 text-xs mt-1">餐廳點餐、辨識葡萄牙經典名菜、算帳付款。</p>
+                    <div class="mt-4 bg-slate-100 rounded-lg p-2.5 text-xs text-slate-600 space-y-1">
+                        <div><strong class="text-amber-600">單字：</strong>Café, Pastel de Nata, Água</div>
+                        <div><strong class="text-amber-600">文法：</strong>Querer (想要), Pedir (點菜)</div>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between" id="level-2-action">
+                    <span class="text-slate-400 text-xs font-bold"><i class="fa-solid fa-lock mr-1"></i> 尚未解鎖</span>
+                    <button onclick="unlockLevel(2, 50)" class="bg-gold-500 hover:bg-gold-600 text-slate-900 px-4 py-1.5 rounded-lg text-xs font-bold shadow transition-transform active:scale-95">點擊解鎖</button>
+                </div>
+            </div>
+
+            <!-- Algarve (Level 3) -->
+            <div id="card-level-3" class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm relative flex flex-col justify-between hover:shadow-xl transition-all duration-300">
+                <div class="absolute -top-3 right-4 bg-gold-500 text-slate-900 text-xs px-2 py-0.5 rounded-full font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-lock"></i><span>100 幣解鎖</span>
+                </div>
+                <div class="opacity-70" id="card-level-3-content">
+                    <div class="w-12 h-12 bg-cyan-50 rounded-xl flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-umbrella-beach text-cyan-600 text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">3. 阿爾加維度假 (Travel & Directions)</h4>
+                    <p class="text-slate-500 text-xs mt-1">問路、乘車、地鐵指引與海岸線風光探險。</p>
+                    <div class="mt-4 bg-slate-100 rounded-lg p-2.5 text-xs text-slate-600 space-y-1">
+                        <div><strong class="text-cyan-600">單字：</strong>Onde é, Estação, Direita</div>
+                        <div><strong class="text-cyan-600">文法：</strong>Estar (暫時狀態) & 指引指令</div>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between" id="level-3-action">
+                    <span class="text-slate-400 text-xs font-bold"><i class="fa-solid fa-lock mr-1"></i> 尚未解鎖</span>
+                    <button onclick="unlockLevel(3, 100)" class="bg-gold-500 hover:bg-gold-600 text-slate-900 px-4 py-1.5 rounded-lg text-xs font-bold shadow transition-transform active:scale-95">點擊解鎖</button>
+                </div>
+            </div>
+
+            <!-- Macau (Level 4) -->
+            <div id="card-level-4" class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm relative flex flex-col justify-between hover:shadow-xl transition-all duration-300">
+                <div class="absolute -top-3 right-4 bg-gold-500 text-slate-900 text-xs px-2 py-0.5 rounded-full font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-lock"></i><span>150 幣解鎖</span>
+                </div>
+                <div class="opacity-70" id="card-level-4-content">
+                    <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-gopuram text-rose-600 text-xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">4. 澳門中西匯聚 (Culture & Advanced)</h4>
+                    <p class="text-slate-500 text-xs mt-1">探尋土生葡人文化、中葡歷史地標與深度口語交流。</p>
+                    <div class="mt-4 bg-slate-100 rounded-lg p-2.5 text-xs text-slate-600 space-y-1">
+                        <div><strong class="text-rose-600">單字：</strong>Cultura, Património, História</div>
+                        <div><strong class="text-rose-600">文法：</strong>過去時態與土生葡文小常識</div>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between" id="level-4-action">
+                    <span class="text-slate-400 text-xs font-bold"><i class="fa-solid fa-lock mr-1"></i> 尚未解鎖</span>
+                    <button onclick="unlockLevel(4, 150)" class="bg-gold-500 hover:bg-gold-600 text-slate-900 px-4 py-1.5 rounded-lg text-xs font-bold shadow transition-transform active:scale-95">點擊解鎖</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Language Learning Tool: Quick Dictionary and Pronunciation card -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 font-serif mb-4 flex items-center space-x-2">
+                <i class="fa-solid fa-volume-high text-azulejo-500"></i>
+                <span>葡語有聲常用句庫</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Olá! Como está?</p>
+                        <p class="text-xs text-slate-500">你好！你好嗎？</p>
+                    </div>
+                    <button onclick="speak('Olá! Como está?')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Muito obrigado!</p>
+                        <p class="text-xs text-slate-500">非常感謝！ (男用)</p>
+                    </div>
+                    <button onclick="speak('Muito obrigado!')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Muito obrigada!</p>
+                        <p class="text-xs text-slate-500">非常感謝！ (女用)</p>
+                    </div>
+                    <button onclick="speak('Muito obrigada!')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Quanto custa isto?</p>
+                        <p class="text-xs text-slate-500">這個多少錢？</p>
+                    </div>
+                    <button onclick="speak('Quanto custa isto?')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Onde fica a casa de banho?</p>
+                        <p class="text-xs text-slate-500">洗手間在哪裡？</p>
+                    </div>
+                    <button onclick="speak('Onde fica a casa de banho?')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-50 hover:bg-azulejo-50 rounded-xl border border-slate-100 transition-colors flex justify-between items-center group">
+                    <div>
+                        <p class="font-bold text-azulejo-600 text-sm group-hover:text-azulejo-700">Queria uma bica, por favor.</p>
+                        <p class="text-xs text-slate-500">我要一杯濃縮咖啡，謝謝。</p>
+                    </div>
+                    <button onclick="speak('Queria uma bica, por favor.')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-azulejo-500 hover:bg-azulejo-500 hover:text-white transition-all">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Speech Settings Indicator -->
+            <div class="mt-4 flex items-center space-x-2 text-xs text-slate-500">
+                <i class="fa-solid fa-info-circle text-azulejo-500"></i>
+                <span>提示：發音功能使用的是您瀏覽器的 Web Speech TTS 引擎。若無聲音，請確保已安裝葡萄牙語（Portugal）發音包。</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-games" class="tab-content hidden space-y-6 animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-bold font-serif text-azulejo-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-gamepad text-terracotta-500 animate-bounce"></i>
+                    <span>葡語競技遊樂場</span>
+                </h2>
+                <p class="text-slate-500 text-sm">選擇一項競技模式，磨煉你的葡語詞彙與語感！</p>
+            </div>
+            <!-- Score trackers -->
+            <div class="flex space-x-4">
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-center shadow-sm">
+                    <p class="text-[10px] uppercase text-slate-400 font-bold">最高連擊</p>
+                    <p id="stats-max-combo" class="text-xl font-black text-terracotta-500">0</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-center shadow-sm">
+                    <p class="text-[10px] uppercase text-slate-400 font-bold">小遊戲勝場</p>
+                    <p id="stats-games-won" class="text-xl font-black text-azulejo-500">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Choice of Games Tabs -->
+        <div class="flex border-b border-slate-200">
+            <button onclick="switchGameMode('memory')" id="btn-game-memory" class="px-5 py-2.5 font-bold text-sm border-b-2 border-azulejo-500 text-azulejo-600 flex items-center space-x-2">
+                <i class="fa-solid fa-clone"></i>
+                <span>Azulejo 瓷磚翻牌配對</span>
+            </button>
+            <button onclick="switchGameMode('blitz')" id="btn-game-blitz" class="px-5 py-2.5 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-azulejo-500 flex items-center space-x-2">
+                <i class="fa-solid fa-bolt text-yellow-500"></i>
+                <span>極速字彙閃擊戰</span>
+            </button>
+        </div>
+
+        <!-- GAME 1: Memory Tiles Game -->
+        <div id="game-memory-panel" class="space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-md">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">蔚藍瓷磚配對大考驗</h3>
+                        <p class="text-xs text-slate-500">點擊瓷磚翻面，配對相應的「葡語單字」與「中文意思」。</p>
+                    </div>
+                    <div class="flex items-center space-x-4 text-sm font-bold">
+                        <div class="bg-slate-100 px-3 py-1 rounded-full text-slate-700">步數: <span id="memory-moves">0</span></div>
+                        <div class="bg-slate-100 px-3 py-1 rounded-full text-slate-700">配對: <span id="memory-matches">0</span>/6</div>
+                        <button onclick="initMemoryGame()" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-3.5 py-1.5 rounded-lg text-xs shadow transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>重新開始</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Grid -->
+                <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 max-w-4xl mx-auto">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME 2: Vocab Blitz Game -->
+        <div id="game-blitz-panel" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-md max-w-xl mx-auto">
+                <!-- Ready Screen -->
+                <div id="blitz-start-screen" class="text-center py-8 space-y-4">
+                    <div class="w-20 h-20 bg-yellow-50 rounded-full flex items-center justify-center mx-auto text-yellow-500 text-4xl animate-pulse">
+                        <i class="fa-solid fa-hourglass-start"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">單字限時閃擊戰！</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto">
+                        你將有 <span class="font-bold text-terracotta-500">30 秒</span> 時間挑戰極限。畫面上會出現一個葡語單字，請在最快速度內選擇正確的中文翻譯。連續答對將獲得更高的連擊加成！
+                    </p>
+                    <button onclick="startVocabBlitz()" class="bg-gradient-to-r from-terracotta-500 to-amber-500 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-lg hover:scale-105 transition-all">
+                        進入極速挑戰！
+                    </button>
+                </div>
+
+                <!-- Running Screen -->
+                <div id="blitz-play-screen" class="hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs text-slate-400 font-bold">倒數計時：</span>
+                            <div class="w-24 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                <div id="blitz-timer-bar" class="bg-terracotta-500 h-full w-full transition-all duration-1000"></div>
+                            </div>
+                            <span id="blitz-timer" class="text-sm font-black text-terracotta-500">30s</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400 font-bold">當前得分</p>
+                            <p id="blitz-score" class="text-lg font-black text-azulejo-600">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Question Word Panel -->
+                    <div class="bg-azulejo-50 border border-azulejo-100 rounded-2xl p-8 text-center shadow-inner relative">
+                        <!-- Combo indicator -->
+                        <div id="blitz-combo-badge" class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-terracotta-500 text-white px-3 py-1 rounded-full text-xs font-black shadow scale-0 transition-transform">
+                            COMBO x<span id="blitz-combo-val">1</span>
+                        </div>
+                        <p class="text-xs text-azulejo-500 uppercase tracking-widest font-black mb-1">對應中文意思是什麼？</p>
+                        <h4 id="blitz-question-word" class="text-3xl font-bold text-azulejo-800 font-serif">Obrigado</h4>
+                        <button onclick="speakBlitzWord()" class="mt-2 text-slate-400 hover:text-azulejo-500 text-sm flex items-center justify-center mx-auto space-x-1">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span class="text-xs">聆聽發音</span>
+                        </button>
+                    </div>
+
+                    <!-- Multiple Choices Options -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="blitz-choices-container">
+                        <!-- Dynamic buttons will be created here -->
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="blitz-over-screen" class="hidden text-center py-8 space-y-4 animate-fade-in">
+                    <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto text-green-500 text-4xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">時間終了！</h3>
+                    <p class="text-sm text-slate-500">
+                        你獲得了：<span id="blitz-final-score" class="font-bold text-azulejo-600 text-lg">0</span> 分！
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        最大連擊次數：<span id="blitz-final-combo" class="font-bold text-terracotta-500">0</span> 次
+                    </p>
+                    <div class="bg-amber-50 border border-amber-100 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-center space-x-2 text-amber-800 text-sm">
+                        <i class="fa-solid fa-coins text-gold-500"></i>
+                        <span>結算獎勵：已獲得 <strong>+<span id="blitz-coin-reward">0</span></strong> 蔚藍金幣與 <strong>+<span id="blitz-xp-reward">0</span></strong> XP！</span>
+                    </div>
+                    <div class="flex justify-center space-x-2 pt-2">
+                        <button onclick="startVocabBlitz()" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-6 py-2 rounded-xl text-sm font-bold shadow">
+                            再挑戰一次
+                        </button>
+                        <button onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2 rounded-xl text-sm font-bold">
+                            返回地圖
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-ai-buddy" class="tab-content hidden space-y-6 animate-fade-in">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-md p-6 max-w-4xl mx-auto flex flex-col md:flex-row gap-6">
+            <!-- Sidebar Dialog Settings (Explorer Mode) -->
+            <div class="md:w-1/3 border-b md:border-b-0 md:border-r border-slate-200 pb-6 md:pb-0 md:pr-6 space-y-4">
+                <h3 class="text-lg font-bold text-slate-800 font-serif flex items-center space-x-2">
+                    <i class="fa-solid fa-mug-saucer text-terracotta-500"></i>
+                    <span>場景對話演練</span>
+                </h3>
+                <p class="text-xs text-slate-500">選擇你想與 AI 練習的對話主題，模擬實際在葡萄牙生活與旅遊的即時口語交流！</p>
+
+                <!-- Scenarios Picker -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-600 block">對話場景設定</label>
+                    <button onclick="selectScenario('cafe')" id="btn-scene-cafe" class="w-full text-left p-3 rounded-xl border-2 border-azulejo-500 bg-azulejo-50 text-slate-800 text-xs font-bold transition-all flex items-center space-x-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-azulejo-500"></span>
+                        <div class="flex-grow">
+                            <p class="font-bold">里斯本 A Brasileira 咖啡廳</p>
+                            <p class="text-[10px] text-slate-400 font-normal">情境：向店員點杯咖啡與蛋塔</p>
+                        </div>
+                    </button>
+
+                    <button onclick="selectScenario('directions')" id="btn-scene-directions" class="w-full text-left p-3 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-all flex items-center space-x-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                        <div class="flex-grow">
+                            <p class="font-bold">波爾圖聖本托車站問路</p>
+                            <p class="text-[10px] text-slate-400 font-normal">情境：詢問如何購買前往里斯本的車票</p>
+                        </div>
+                    </button>
+
+                    <button onclick="selectScenario('hotel')" id="btn-scene-hotel" class="w-full text-left p-3 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-all flex items-center space-x-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                        <div class="flex-grow">
+                            <p class="font-bold">阿爾加維度假旅店 Check-in</p>
+                            <p class="text-[10px] text-slate-400 font-normal">情境：辦理入住與詢問推薦海灘</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- API Key inputs for advanced Gemini features -->
+                <div class="pt-4 border-t border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-600 flex items-center space-x-1">
+                            <i class="fa-solid fa-key text-gold-500"></i>
+                            <span>啟用 Gemini AI 智能對話</span>
+                        </label>
+                        <span class="text-[9px] bg-emerald-500 text-white px-1.5 py-0.5 rounded">內置模擬可用</span>
+                    </div>
+                    <input type="password" id="gemini-key-input" placeholder="可在此貼上您的 Gemini API Key" class="w-full p-2 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-azulejo-500 focus:outline-none">
+                    <p class="text-[10px] text-slate-400 leading-normal">
+                        若填寫 API Key 將會調用真實 Gemini 3-Flash 進行葡語語伴對答與即時文法批改；若不填寫，系統將使用內建擬真的 AI 智慧腳本與您練習。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dialogue Main Panel (Socializer Mode) -->
+            <div class="flex-grow flex flex-col h-[500px]">
+                <!-- Chatbox Header -->
+                <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-9 h-9 bg-azulejo-600 text-white rounded-full flex items-center justify-center font-bold font-serif text-sm">
+                            ☕
+                        </div>
+                        <div>
+                            <h4 id="chat-tutor-name" class="text-xs font-bold text-slate-800">店員 João (葡萄牙本地人)</h4>
+                            <p class="text-[10px] text-slate-400 flex items-center"><span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 正在與您交流中</p>
+                        </div>
+                    </div>
+                    <button onclick="resetConversation()" class="text-[10px] text-slate-400 hover:text-azulejo-500 flex items-center space-x-1">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>重設對話</span>
+                    </button>
+                </div>
+
+                <!-- Dialogue Messages Stream -->
+                <div id="chat-messages-container" class="flex-grow overflow-y-auto p-4 space-y-4 my-2 border border-slate-100 rounded-xl bg-slate-50/50">
+                    <!-- Message bubbles dynamically injected -->
+                </div>
+
+                <!-- Input area -->
+                <div class="flex space-x-2 items-center">
+                    <input type="text" id="chat-user-input" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="用葡語回答店員 João..." class="flex-grow p-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-azulejo-500">
+                    <button onclick="sendChatMessage()" class="bg-azulejo-500 hover:bg-azulejo-600 text-white w-11 h-11 rounded-xl flex items-center justify-center transition-all shadow-md active:scale-95">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <!-- Hint system for Socializer ease -->
+                <div class="mt-3 flex flex-wrap gap-2 items-center">
+                    <span class="text-[10px] font-bold text-slate-400">不知道說什麼？試試這些提示句：</span>
+                    <button onclick="usePresetHint('Queria uma bica e um pastel de nata, por favor.')" class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-[10px] px-2.5 py-1 rounded-lg">
+                        ☕ 點咖啡與蛋塔
+                    </button>
+                    <button onclick="usePresetHint('Quanto custa tudo?')" class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-[10px] px-2.5 py-1 rounded-lg">
+                        💶 詢問多少錢
+                    </button>
+                    <button onclick="usePresetHint('Obrigado, tenha um bom dia!')" class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-[10px] px-2.5 py-1 rounded-lg">
+                        👋 謝謝並道別
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-achievements" class="tab-content hidden space-y-6 animate-fade-in">
+        <div class="text-center max-w-md mx-auto space-y-2">
+            <h2 class="text-2xl font-bold font-serif text-azulejo-800">🏆 蔚藍榮譽殿堂</h2>
+            <p class="text-sm text-slate-500">記錄你征服葡萄牙語世界的偉大足跡，解鎖終極大師徽章！</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto pt-4">
+            <!-- Achievement 1 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-sm relative group">
+                <div class="w-16 h-16 bg-blue-50 text-azulejo-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-anchor"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-sm">初航者 (First Step)</h4>
+                <p class="text-xs text-slate-500 mt-1">進入第一個地圖關卡。</p>
+                <div class="mt-4 bg-emerald-100 text-emerald-800 text-[10px] font-bold py-1 px-3 rounded-full inline-block">
+                    已達成
+                </div>
+            </div>
+
+            <!-- Achievement 2 -->
+            <div id="badge-memory" class="bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-sm relative group">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-sm">瓷磚翻牌大師</h4>
+                <p class="text-xs text-slate-500 mt-1">完成一次翻牌小遊戲且錯誤少於10步。</p>
+                <div id="badge-memory-status" class="mt-4 bg-slate-100 text-slate-500 text-[10px] font-bold py-1 px-3 rounded-full inline-block">
+                    尚未解鎖
+                </div>
+            </div>
+
+            <!-- Achievement 3 -->
+            <div id="badge-blitz" class="bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-sm relative group">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-fire text-amber-500"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-sm">音速單字之王</h4>
+                <p class="text-xs text-slate-500 mt-1">在閃擊戰中取得超過 1500 分。</p>
+                <div id="badge-blitz-status" class="mt-4 bg-slate-100 text-slate-500 text-[10px] font-bold py-1 px-3 rounded-full inline-block">
+                    尚未解鎖
+                </div>
+            </div>
+
+            <!-- Achievement 4 -->
+            <div id="badge-rich" class="bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-sm relative group">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-gem text-gold-500"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-sm">大航海資本家</h4>
+                <p class="text-xs text-slate-500 mt-1">累積獲得超過 300 蔚藍金幣。</p>
+                <div id="badge-rich-status" class="mt-4 bg-slate-100 text-slate-500 text-[10px] font-bold py-1 px-3 rounded-full inline-block">
+                    尚未解鎖
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MISSION POPUP MODAL (Interactive Course Lesson) -->
+    <div id="mission-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 animate-scale-up">
+            <!-- Modal Header -->
+            <div id="mission-modal-header" class="bg-gradient-to-r from-azulejo-600 to-azulejo-500 text-white p-6 relative">
+                <button onclick="closeMission()" class="absolute top-4 right-4 text-white/80 hover:text-white transition-colors text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span class="bg-gold-500 text-slate-900 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">地圖關卡任務</span>
+                <h3 id="mission-title" class="text-2xl font-bold font-serif mt-1">1. 里斯本之光 (Greetings)</h3>
+            </div>
+
+            <!-- Modal Content (Steps: Lesson Info -> Practical Quiz -> Finish) -->
+            <div class="p-6">
+                <!-- Step 1: Micro Lesson -->
+                <div id="mission-step-lesson" class="space-y-4">
+                    <h4 class="font-bold text-slate-800 flex items-center space-x-2 text-sm uppercase tracking-wide text-azulejo-600">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>速學微課程</span>
+                    </h4>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        在葡萄牙，最基本的問候是 <span class="font-bold text-azulejo-600">Olá (你好)</span>。如果是白天的見面，我們會說 <span class="font-bold text-azulejo-600">Bom dia (早安)</span>。另外，當表示謝意時，如果你是男性要說 <span class="font-bold text-azulejo-600">Obrigado</span>，女性則要說 <span class="font-bold text-azulejo-600">Obrigada</span>！
+                    </p>
+
+                    <!-- Flashcard list -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase font-bold">早安 / 白天好</span>
+                                <span class="font-bold text-slate-800 text-sm">Bom dia</span>
+                            </div>
+                            <button onclick="speak('Bom dia')" class="w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-azulejo-500 hover:bg-azulejo-50">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase font-bold">謝謝 (女性用)</span>
+                                <span class="font-bold text-slate-800 text-sm">Obrigada</span>
+                            </div>
+                            <button onclick="speak('Obrigada')" class="w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-azulejo-500 hover:bg-azulejo-50">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="proceedToQuiz()" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow flex items-center space-x-1.5">
+                            <span>我學會了，進入實戰小測驗</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Mini-quiz interactive -->
+                <div id="mission-step-quiz" class="hidden space-y-4">
+                    <h4 class="font-bold text-slate-800 flex items-center space-x-2 text-sm uppercase tracking-wide text-terracotta-500">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>實戰大挑戰</span>
+                    </h4>
+                    <p id="quiz-question-text" class="text-sm font-semibold text-slate-700">當你是男生，要向路人說「非常感謝」時，你該說什麼？</p>
+
+                    <div class="space-y-2 pt-2" id="quiz-choices-container">
+                        <!-- Choice options loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Step 3: Success Screen -->
+                <div id="mission-step-success" class="hidden text-center py-6 space-y-4">
+                    <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-500 text-4xl animate-bounce">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-slate-800">Parabéns! 挑戰成功！</h4>
+                    <p class="text-sm text-slate-500">你順利通過了本關測驗，對葡語的掌握度又跨出了一大步！</p>
+                    <div class="bg-amber-50 border border-amber-100 p-3 rounded-xl max-w-xs mx-auto flex items-center justify-center space-x-2 text-amber-800 text-sm">
+                        <i class="fa-solid fa-coins text-gold-500"></i>
+                        <span>獎勵：獲得 <strong>+30</strong> 蔚藍金幣與 <strong>+25</strong> XP！</span>
+                    </div>
+                    <button onclick="closeMissionSuccess()" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-8 py-2.5 rounded-xl font-bold text-sm shadow">
+                        領取獎勵，繼續探險
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer with Author credit -->
+<footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p>&copy; 2026 Azulejo 葡光冒險 - 葡語自學遊戲網站. 結合玩家心理學的自學神器。</p>
+        <div class="flex space-x-4">
+            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded">設計師：luckyegg168</span>
+            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded">授權: MIT</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+    /* Global game state (Achiever/Economy tracking) */
+    let gameState = {
+        streak: 1,
+        coins: 150,
+        xp: 30,
+        level: 1,
+        levelsUnlocked: [1], // Level 1 is unlocked by default
+        maxCombo: 0,
+        gamesWon: 0,
+        achievements: {
+            memoryWon: false,
+            blitzKing: false,
+            richSailor: false
+        }
+    };
+
+    /* Scenario and Dialogue State (Socializer/Explorer Mode) */
+    let currentScenario = 'cafe';
+    let chatHistory = [];
+    const simulatedTutors = {
+        cafe: {
+            name: "店員 João",
+            intro: "Olá! Bem-vindo ao café 'A Brasileira'. O que vai desejar?",
+            chineseIntro: "你好！歡迎光臨巴西人咖啡廳。請問您需要點什麼呢？",
+            responses: {
+                "Queria uma bica e um pastel de nata, por favor.": {
+                    portuguese: "Com certeza! Um café expresso bica e um pastel de nata quentinho. Deseja mais alguma coisa?",
+                    chinese: "沒問題！一杯意式濃縮咖啡（bica）和一個熱騰騰的蛋塔。還需要其他東西嗎？"
+                },
+                "Quanto custa tudo?": {
+                    portuguese: "São 3.50 euros no total, por favor. Pode pagar em dinheiro ou cartão.",
+                    chinese: "總共是 3.50 歐元。您可以付現或刷卡。"
+                },
+                "Obrigado, tenha um bom dia!": {
+                    portuguese: "Obrigado eu! Tenha um excelente dia e até à próxima!",
+                    chinese: "我也謝謝您！祝您有美好的一天，我們下次見！"
+                },
+                "default": {
+                    portuguese: "Muito bem! Percebi. Vou preparar o seu pedido com muito gosto.",
+                    chinese: "非常好！我明白了。我會非常樂意為您準備餐點。"
+                }
+            }
+        },
+        directions: {
+            name: "路人 Maria",
+            intro: "Olá! Posso ajudar? Está perdido pela linda cidade do Porto?",
+            chineseIntro: "你好！需要幫忙嗎？在美麗的波爾圖市迷路了嗎？",
+            responses: {
+                "Queria uma bica e um pastel de nata, por favor.": {
+                    portuguese: "Ah, procura um café? Há uma excelente confeitaria logo após virar a esquina!",
+                    chinese: "啊，您在找咖啡廳嗎？轉角過去就有一家非常棒的糕點店！"
+                },
+                "Quanto custa tudo?": {
+                    portuguese: "Desculpe, não sei o preço exato do bilhete, mas deve ser cerca de dezoito euros na bilheteira.",
+                    chinese: "抱歉，我不清楚車票的確切價格，但售票處應該是十八歐元左右。"
+                },
+                "Obrigado, tenha um bom dia!": {
+                    portuguese: "De nada! Boa viagem até Lisboa e divirta-se!",
+                    chinese: "不客氣！祝您去里斯本旅途愉快，玩得開心！"
+                },
+                "default": {
+                    portuguese: "A estação de comboios de São Bento fica mesmo em frente! Vá em frente.",
+                    chinese: "聖本托火車站就在正前方！請往前走。"
+                }
+            }
+        },
+        hotel: {
+            name: "前台 Tomás",
+            intro: "Boa tarde! Bem-vindo ao Algarve Sun Resort. Tem uma reserva em que nome?",
+            chineseIntro: "下午好！歡迎光臨阿爾加維陽光度假酒店。請問您是用什麼名字登記預約的？",
+            responses: {
+                "Queria uma bica e um pastel de nata, por favor.": {
+                    portuguese: "Podemos servir um belo pequeno-almoço no seu quarto amanhã de manhã!",
+                    chinese: "我們明天早上可以為您的房間提供美味的早餐！"
+                },
+                "Quanto custa tudo?": {
+                    portuguese: "A sua estadia já está totalmente paga! Apenas precisamos de um documento de identificação.",
+                    chinese: "您的住宿費用已全額付清！我們只需要看您的身分證明文件。"
+                },
+                "Obrigado, tenha um bom dia!": {
+                    portuguese: "Obrigado! O seu quarto é o número 302, com uma linda vista para o mar. Desfrute!",
+                    chinese: "謝謝！您的房間號碼是 302，擁有美麗的海景。盡情享受吧！"
+                },
+                "default": {
+                    portuguese: "Perfeito! O check-in está concluído. Deseja que levemos as malas ao quarto?",
+                    chinese: "完美！入住手續已完成。需要我們幫忙將行李搬到房間嗎？"
+                }
+            }
+        }
+    };
+
+    /* Mission database (Explorer Level design) */
+    const missions = {
+        1: {
+            title: "1. 里斯本之光 (Greetings)",
+            lesson: "在葡萄牙，最常用的問候是 <strong>Olá (你好)</strong>。白天見面會說 <strong>Bom dia (早安)</strong>。向他人表示謝意時，如果你是男性要說 <strong>Obrigado</strong>，女性則要說 <strong>Obrigada</strong>！而 <strong>Como está?</strong> 指的是「你好嗎？」",
+            question: "當一個女生想對幫助她的本地人說「謝謝」時，應該說什麼？",
+            choices: ["Obrigado", "Obrigada", "Olá", "Bom dia"],
+            correct: 1
+        },
+        2: {
+            title: "2. 波爾圖盛宴 (Food & Restaurant)",
+            lesson: "來到波爾圖，一定要在 Confeitaria 點點看。<strong>Bica</strong> 指的是意式濃縮咖啡，<strong>Pastel de Nata</strong> 是大名鼎鼎的葡式蛋塔，而 <strong>Por favor</strong> 則是極具禮貌的「請 / 拜託」。點餐時用 <strong>Queria...</strong> (我想要...)",
+            question: "如何禮貌地向店員說「我想要一個蛋塔，謝謝」？",
+            choices: [
+                "Queria um Pastel de Nata, por favor.",
+                "Onde fica o Pastel de Nata?",
+                "Olá como está pastel de nata.",
+                "Bom dia bica por favor."
+            ],
+            correct: 0
+        },
+        3: {
+            title: "3. 阿爾加維度假 (Travel & Directions)",
+            lesson: "在阿爾加維海岸探索時，常常需要問路。<strong>Onde fica...?</strong> 指的是「...在哪裡？」 <strong>Estação</strong> 代表車站，<strong>Direita</strong> 是右邊，而 <strong>Esquerda</strong> 是左邊。禮貌搭話通常用 <strong>Desculpe</strong> (抱歉 / 請問)。",
+            question: "「請問，火車站在哪裡？」的正確葡語表達是：",
+            choices: [
+                "Como está a bica por favor?",
+                "Desculpe, onde fica a estação de comboios?",
+                "Onde fica a direita e esquerda?",
+                "Olá, obrigado comboios."
+            ],
+            correct: 1
+        },
+        4: {
+            title: "4. 澳門中西匯聚 (Culture & Advanced)",
+            lesson: "澳門是中葡文化匯聚之地。<strong>Cultura</strong> 代表文化，<strong>Património Mundial</strong> 指世界遺產。在這裡，我們會發現許多獨特的歷史建築。句型 <strong>Gosto de...</strong> 可以用來表達「我喜歡...」。",
+            question: "「我喜歡澳門的歷史與文化」最道地的葡文說法是？",
+            choices: [
+                "Gosto da história e da cultura de Macau.",
+                "Olá, Macau é bica por favor.",
+                "Onde fica o património de Portugal?",
+                "Muito obrigado pela bica."
+            ],
+            correct: 0
+        }
+    };
+
+    let activeMissionId = 1;
+
+    /* Web Speech API TTS helper */
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            // Cancel current utterances
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-PT'; // Portugal Portuguese
+            utterance.rate = 0.9;     // Slightly slower for learning
+            
+            // Try to find native Portuguese voice
+            const voices = window.speechSynthesis.getVoices();
+            const ptVoice = voices.find(v => v.lang.startsWith('pt'));
+            if (ptVoice) {
+                utterance.voice = ptVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+        
+        // Show active tab
+        const activeTab = document.getElementById(`tab-${tabName}`);
+        if (activeTab) {
+            activeTab.classList.remove('hidden');
+            activeTab.classList.add('block');
+        }
+
+        // Update nav styling
+        const navButtons = ['dashboard', 'games', 'ai-buddy', 'achievements'];
+        navButtons.forEach(btn => {
+            const el = document.getElementById(`btn-tab-${btn}`);
+            if (el) {
+                if (btn === tabName) {
+                    el.classList.add('border-azulejo-500', 'text-azulejo-600');
+                    el.classList.remove('border-transparent', 'text-slate-500');
+                } else {
+                    el.classList.remove('border-azulejo-500', 'text-azulejo-600');
+                    el.classList.add('border-transparent', 'text-slate-500');
+                }
+            }
+        });
+
+        // Trigger memory grid or reset sub-game if needed
+        if (tabName === 'games') {
+            initMemoryGame();
+        } else if (tabName === 'ai-buddy' && chatHistory.length === 0) {
+            resetConversation();
+        }
+    }
+
+    /* Simple Toast Notification System */
+    function showToast(message, isSuccess = true) {
+        const toast = document.getElementById('custom-toast');
+        const icon = document.getElementById('toast-icon');
+        const text = document.getElementById('toast-message');
+
+        text.textContent = message;
+        if (isSuccess) {
+            icon.innerHTML = '<i class="fa-solid fa-circle-check text-green-500 text-lg"></i>';
+        } else {
+            icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-terracotta-500 text-lg"></i>';
+        }
+
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => {
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        }, 3000);
+    }
+
+    /* Economy & Reward Systems */
+    function earnRewards(coins, xp) {
+        gameState.coins += coins;
+        gameState.xp += xp;
+
+        // Check level up
+        if (gameState.xp >= 100) {
+            gameState.level += 1;
+            gameState.xp -= 100;
+            showToast(`🎉 恭喜升級！您已達到等級 ${gameState.level}！`, true);
+        }
+
+        updateStatsUI();
+        checkAchievements();
+    }
+
+    function updateStatsUI() {
+        document.getElementById('stat-streak').textContent = gameState.streak;
+        document.getElementById('stat-coins').textContent = gameState.coins;
+        document.getElementById('stat-level').textContent = gameState.level;
+        document.getElementById('stat-xp').textContent = gameState.xp;
+        
+        const xpPercent = Math.min(100, Math.max(0, gameState.xp));
+        document.getElementById('stat-xp-bar').style.width = `${xpPercent}%`;
+
+        document.getElementById('stats-max-combo').textContent = gameState.maxCombo;
+        document.getElementById('stats-games-won').textContent = gameState.gamesWon;
+    }
+
+    function unlockLevel(levelId, cost) {
+        if (gameState.coins >= cost) {
+            gameState.coins -= cost;
+            gameState.levelsUnlocked.push(levelId);
+            
+            // Visual Updates
+            const card = document.getElementById(`card-level-${levelId}`);
+            const content = document.getElementById(`card-level-${levelId}-content`);
+            const action = document.getElementById(`level-2-action`); // Adjust corresponding actions
+            
+            card.classList.remove('border-slate-200');
+            card.classList.add('border-azulejo-500');
+            content.classList.remove('opacity-70');
+            
+            // Re-render level card specific actions
+            const actionDiv = document.getElementById(`level-${levelId}-action`);
+            if (actionDiv) {
+                actionDiv.innerHTML = `
+                    <span class="text-emerald-600 text-xs font-bold flex items-center"><i class="fa-solid fa-circle-check mr-1"></i> 已解鎖</span>
+                    <button onclick="startMission(${levelId})" class="bg-azulejo-500 hover:bg-azulejo-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow transition-transform active:scale-95">進入挑戰</button>
+                `;
+            }
+            
+            showToast(`🔓 順利解鎖新區域關卡！花費了 ${cost} 蔚藍金幣。`, true);
+            updateStatsUI();
+        } else {
+            showToast(`❌ 蔚藍金幣不足！您需要 ${cost} 金幣來解鎖此關卡。`, false);
+        }
+    }
+
+    function quickStart() {
+        // Find highest unlocked level
+        const highest = Math.max(...gameState.levelsUnlocked);
+        startMission(highest);
+    }
+
+    function startMission(id) {
+        activeMissionId = id;
+        const mission = missions[id];
+        if (!mission) return;
+
+        document.getElementById('mission-title').innerHTML = mission.title;
+        document.getElementById('mission-step-lesson').classList.remove('hidden');
+        document.getElementById('mission-step-quiz').classList.add('hidden');
+        document.getElementById('mission-step-success').classList.add('hidden');
+
+        // Dynamic lesson text injecting
+        const lessonContainer = document.querySelector('#mission-step-lesson p');
+        if (lessonContainer) {
+            lessonContainer.innerHTML = mission.lesson;
+        }
+
+        // Show Modal
+        document.getElementById('mission-modal').classList.remove('hidden');
+    }
+
+    function closeMission() {
+        document.getElementById('mission-modal').classList.add('hidden');
+    }
+
+    function proceedToQuiz() {
+        const mission = missions[activeMissionId];
+        document.getElementById('mission-step-lesson').classList.add('hidden');
+        document.getElementById('mission-step-quiz').classList.remove('hidden');
+
+        document.getElementById('quiz-question-text').textContent = mission.question;
+
+        // Render multiple choice buttons
+        const container = document.getElementById('quiz-choices-container');
+        container.innerHTML = '';
+
+        mission.choices.forEach((choice, index) => {
+            const btn = document.createElement('button');
+            btn.className = "w-full p-3.5 bg-slate-50 hover:bg-azulejo-50 border border-slate-200 hover:border-azulejo-300 text-slate-800 text-sm font-bold text-left rounded-xl transition-all flex items-center justify-between group active:scale-98";
+            btn.innerHTML = `
+                <span>${choice}</span>
+                <span class="w-6 h-6 rounded-full bg-white border border-slate-200 group-hover:border-azulejo-400 flex items-center justify-center text-xs font-bold text-slate-400 group-hover:text-azulejo-500">${String.fromCharCode(65 + index)}</span>
+            `;
+            btn.onclick = () => selectQuizAnswer(index);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectQuizAnswer(selectedIndex) {
+        const mission = missions[activeMissionId];
+        if (selectedIndex === mission.correct) {
+            // Right answer
+            document.getElementById('mission-step-quiz').classList.add('hidden');
+            document.getElementById('mission-step-success').classList.remove('hidden');
+            earnRewards(30, 25);
+        } else {
+            // Wrong answer
+            showToast("❌ 選錯囉！再讀一遍微課程，挑戰自己！", false);
+            // Shake effect or feedback
+            document.getElementById('mission-step-quiz').classList.add('hidden');
+            document.getElementById('mission-step-lesson').classList.remove('hidden');
+        }
+    }
+
+    function closeMissionSuccess() {
+        closeMission();
+        // Automatically unlock next level card conditionally to assist progression flow
+        const nextLevel = activeMissionId + 1;
+        if (nextLevel <= 4 && !gameState.levelsUnlocked.includes(nextLevel)) {
+            showToast(`💡 冒險者，前往下一關卡吧！點擊地圖解鎖！`);
+        }
+    }
+
+    function switchGameMode(mode) {
+        if (mode === 'memory') {
+            document.getElementById('btn-game-memory').classList.add('border-azulejo-500', 'text-azulejo-600');
+            document.getElementById('btn-game-memory').classList.remove('border-transparent', 'text-slate-500');
+            document.getElementById('btn-game-blitz').classList.add('border-transparent', 'text-slate-500');
+            document.getElementById('btn-game-blitz').classList.remove('border-azulejo-500', 'text-azulejo-600');
+
+            document.getElementById('game-memory-panel').classList.remove('hidden');
+            document.getElementById('game-blitz-panel').classList.add('hidden');
+            initMemoryGame();
+        } else {
+            document.getElementById('btn-game-blitz').classList.add('border-azulejo-500', 'text-azulejo-600');
+            document.getElementById('btn-game-blitz').classList.remove('border-transparent', 'text-slate-500');
+            document.getElementById('btn-game-memory').classList.add('border-transparent', 'text-slate-500');
+            document.getElementById('btn-game-memory').classList.remove('border-azulejo-500', 'text-azulejo-600');
+
+            document.getElementById('game-blitz-panel').classList.remove('hidden');
+            document.getElementById('game-memory-panel').classList.add('hidden');
+            
+            // Go to blitz start screen
+            document.getElementById('blitz-start-screen').classList.remove('hidden');
+            document.getElementById('blitz-play-screen').classList.add('hidden');
+            document.getElementById('blitz-over-screen').classList.add('hidden');
+        }
+    }
+
+    let memoryWords = [
+        { pt: "Bom dia", cn: "早安" },
+        { pt: "Olá", cn: "你好" },
+        { pt: "Obrigado", cn: "謝謝" },
+        { pt: "Pastel de Nata", cn: "蛋塔" },
+        { pt: "Café", cn: "咖啡" },
+        { pt: "Estação", cn: "車站" }
+    ];
+
+    let firstSelectedCard = null;
+    let secondSelectedCard = null;
+    let memoryMatches = 0;
+    let memoryMoves = 0;
+    let memoryLock = false;
+
+    function initMemoryGame() {
+        memoryMatches = 0;
+        memoryMoves = 0;
+        firstSelectedCard = null;
+        secondSelectedCard = null;
+        memoryLock = false;
+
+        document.getElementById('memory-moves').textContent = memoryMoves;
+        document.getElementById('memory-matches').textContent = memoryMatches;
+
+        const grid = document.getElementById('memory-grid');
+        grid.innerHTML = '';
+
+        // Create pairs of cards
+        let deck = [];
+        memoryWords.forEach((pair, index) => {
+            deck.push({ id: index, text: pair.pt, type: 'pt' });
+            deck.push({ id: index, text: pair.cn, type: 'cn' });
+        });
+
+        // Shuffle deck
+        deck.sort(() => Math.random() - 0.5);
+
+        // Render cards
+        deck.forEach((card, deckIndex) => {
+            const cardEl = document.createElement('div');
+            cardEl.className = "perspective-1000 h-28 cursor-pointer relative group";
+            cardEl.setAttribute('data-id', card.id);
+            cardEl.setAttribute('data-type', card.type);
+            cardEl.setAttribute('data-deck-index', deckIndex);
+            
+            cardEl.innerHTML = `
+                <div class="card-inner w-full h-full transform-style-3d transition-transform duration-500 relative rounded-xl shadow-md bg-white border border-slate-200">
+                    <!-- Front face (Azulejo Pattern / Hidden) -->
+                    <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-azulejo-500 to-azulejo-700 flex items-center justify-center rounded-xl p-2">
+                        <div class="border-2 border-white/20 w-full h-full rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-compass text-white/40 text-2xl group-hover:scale-110 transition-transform"></i>
+                        </div>
+                    </div>
+                    <!-- Back face (Revealed Word) -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-50 flex items-center justify-center rounded-xl p-2 text-center border-2 border-azulejo-500">
+                        <p class="font-bold text-slate-800 text-xs sm:text-sm font-serif leading-tight">${card.text}</p>
+                    </div>
+                </div>
+            `;
+
+            cardEl.onclick = () => flipMemoryCard(cardEl);
+            grid.appendChild(cardEl);
+        });
+    }
+
+    function flipMemoryCard(cardEl) {
+        if (memoryLock) return;
+        const inner = cardEl.querySelector('.card-inner');
+        
+        // Prevent clicking already flipped cards
+        if (inner.classList.contains('rotate-y-180') || cardEl === firstSelectedCard) return;
+
+        inner.classList.add('rotate-y-180');
+
+        if (!firstSelectedCard) {
+            firstSelectedCard = cardEl;
+        } else {
+            secondSelectedCard = cardEl;
+            checkMemoryMatch();
+        }
+    }
+
+    function checkMemoryMatch() {
+        memoryMoves++;
+        document.getElementById('memory-moves').textContent = memoryMoves;
+        memoryLock = true;
+
+        const id1 = firstSelectedCard.getAttribute('data-id');
+        const id2 = secondSelectedCard.getAttribute('data-id');
+
+        if (id1 === id2) {
+            // Match success
+            memoryMatches++;
+            document.getElementById('memory-matches').textContent = memoryMatches;
+
+            // Optional speech for the matching word
+            const textToSpeak = firstSelectedCard.getAttribute('data-type') === 'pt' 
+                ? firstSelectedCard.querySelector('.rotate-y-180 p').textContent 
+                : secondSelectedCard.querySelector('.rotate-y-180 p').textContent;
+            speak(textToSpeak);
+
+            firstSelectedCard = null;
+            secondSelectedCard = null;
+            memoryLock = false;
+
+            if (memoryMatches === 6) {
+                // Game Won
+                gameState.gamesWon++;
+                earnRewards(20, 15);
+                showToast("🏆 太厲害了！你配對了所有蔚藍瓷磚！獲得 +20 幣！");
+                
+                // Track achievement status
+                if (memoryMoves <= 10) {
+                    gameState.achievements.memoryWon = true;
+                }
+                updateStatsUI();
+            }
+        } else {
+            // Match failed, flip back
+            setTimeout(() => {
+                firstSelectedCard.querySelector('.card-inner').classList.remove('rotate-y-180');
+                secondSelectedCard.querySelector('.rotate-y-180').parentNode.classList.remove('rotate-y-180');
+                
+                firstSelectedCard = null;
+                secondSelectedCard = null;
+                memoryLock = false;
+            }, 1000);
+        }
+    }
+
+    const blitzBank = [
+        { pt: "Olá", cn: "你好", choices: ["你好", "謝謝", "早安", "對不起"] },
+        { pt: "Obrigado", cn: "謝謝 (男)", choices: ["早安", "謝謝 (男)", "再見", "我想要"] },
+        { pt: "Bom dia", cn: "早安", choices: ["晚安", "再見", "早安", "請"] },
+        { pt: "Por favor", cn: "請 / 拜託", choices: ["不客氣", "請 / 拜託", "再見", "謝謝"] },
+        { pt: "Pastel de Nata", cn: "蛋塔", choices: ["咖啡", "麵包", "紅酒", "蛋塔"] },
+        { pt: "Café", cn: "咖啡", choices: ["牛奶", "咖啡", "水", "啤酒"] },
+        { pt: "Onde fica", cn: "在哪裡", choices: ["什麼時候", "多少錢", "在哪裡", "是誰"] },
+        { pt: "Estação", cn: "車站", choices: ["機場", "飯店", "海灘", "車站"] },
+        { pt: "Direita", cn: "右邊", choices: ["右邊", "左邊", "直走", "上面"] },
+        { pt: "Esquerda", cn: "左邊", choices: ["上面", "下面", "左邊", "右邊"] }
+    ];
+
+    let blitzTimer = 30;
+    let blitzScore = 0;
+    let blitzCombo = 0;
+    let maxBlitzCombo = 0;
+    let blitzTimerInterval = null;
+    let currentBlitzQuestion = null;
+
+    function startVocabBlitz() {
+        blitzTimer = 30;
+        blitzScore = 0;
+        blitzCombo = 0;
+        maxBlitzCombo = 0;
+
+        document.getElementById('blitz-start-screen').classList.add('hidden');
+        document.getElementById('blitz-over-screen').classList.add('hidden');
+        document.getElementById('blitz-play-screen').classList.remove('hidden');
+
+        document.getElementById('blitz-score').textContent = blitzScore;
+        document.getElementById('blitz-timer').textContent = blitzTimer + 's';
+        document.getElementById('blitz-timer-bar').style.width = '100%';
+
+        nextBlitzQuestion();
+
+        // Start timer countdown
+        clearInterval(blitzTimerInterval);
+        blitzTimerInterval = setInterval(() => {
+            blitzTimer--;
+            document.getElementById('blitz-timer').textContent = blitzTimer + 's';
+            
+            const percentage = (blitzTimer / 30) * 100;
+            document.getElementById('blitz-timer-bar').style.width = `${percentage}%`;
+
+            if (blitzTimer <= 0) {
+                clearInterval(blitzTimerInterval);
+                endVocabBlitz();
+            }
+        }, 1000);
+    }
+
+    function nextBlitzQuestion() {
+        // Grab random word from database bank
+        const randIndex = Math.floor(Math.random() * blitzBank.length);
+        currentBlitzQuestion = blitzBank[randIndex];
+
+        document.getElementById('blitz-question-word').textContent = currentBlitzQuestion.pt;
+
+        // Populate Choice Buttons
+        const container = document.getElementById('blitz-choices-container');
+        container.innerHTML = '';
+
+        // Generate options array
+        currentBlitzQuestion.choices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = "bg-slate-50 hover:bg-azulejo-50 border border-slate-200 hover:border-azulejo-300 text-slate-800 p-4 rounded-xl font-bold text-sm text-center transition-all shadow-sm hover:scale-[1.02] active:scale-95";
+            btn.textContent = choice;
+            btn.onclick = () => submitBlitzAnswer(choice);
+            container.appendChild(btn);
+        });
+    }
+
+    function speakBlitzWord() {
+        if (currentBlitzQuestion) {
+            speak(currentBlitzQuestion.pt);
+        }
+    }
+
+    function submitBlitzAnswer(answer) {
+        if (answer === currentBlitzQuestion.cn) {
+            // Correct Answer
+            blitzCombo++;
+            if (blitzCombo > maxBlitzCombo) {
+                maxBlitzCombo = blitzCombo;
+                if (maxBlitzCombo > gameState.maxCombo) {
+                    gameState.maxCombo = maxBlitzCombo;
+                }
+            }
+
+            // Points algorithm incorporating combo multiplier
+            const pointsEarned = 100 * blitzCombo;
+            blitzScore += pointsEarned;
+            document.getElementById('blitz-score').textContent = blitzScore;
+
+            // Animate combo badge
+            const badge = document.getElementById('blitz-combo-badge');
+            document.getElementById('blitz-combo-val').textContent = blitzCombo;
+            badge.classList.remove('scale-0');
+            badge.classList.add('scale-100', 'animate-bounce');
+
+            showToast(`✨ 連擊成功！+${pointsEarned} 分`);
+        } else {
+            // Incorrect answer
+            blitzCombo = 0;
+            const badge = document.getElementById('blitz-combo-badge');
+            badge.classList.add('scale-0');
+            badge.classList.remove('scale-100', 'animate-bounce');
+            showToast("❌ 選錯了！連擊中斷！", false);
+        }
+
+        nextBlitzQuestion();
+    }
+
+    function endVocabBlitz() {
+        document.getElementById('blitz-play-screen').classList.add('hidden');
+        document.getElementById('blitz-over-screen').classList.remove('hidden');
+
+        document.getElementById('blitz-final-score').textContent = blitzScore;
+        document.getElementById('blitz-final-combo').textContent = maxBlitzCombo;
+
+        // Reward math (convert score to coins & xp dynamically)
+        const coinReward = Math.floor(blitzScore / 10);
+        const xpReward = Math.min(40, Math.floor(blitzScore / 20));
+
+        document.getElementById('blitz-coin-reward').textContent = coinReward;
+        document.getElementById('blitz-xp-reward').textContent = xpReward;
+
+        gameState.gamesWon++;
+        earnRewards(coinReward, xpReward);
+
+        if (blitzScore >= 1500) {
+            gameState.achievements.blitzKing = true;
+        }
+
+        updateStatsUI();
+    }
+
+    function selectScenario(scenario) {
+        currentScenario = scenario;
+        
+        // Visual button selection
+        const scenarios = ['cafe', 'directions', 'hotel'];
+        scenarios.forEach(sc => {
+            const btn = document.getElementById(`btn-scene-${sc}`);
+            if (sc === scenario) {
+                btn.className = "w-full text-left p-3 rounded-xl border-2 border-azulejo-500 bg-azulejo-50 text-slate-800 text-xs font-bold transition-all flex items-center space-x-2.5";
+                btn.querySelector('span').className = "w-2.5 h-2.5 rounded-full bg-azulejo-500";
+            } else {
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-all flex items-center space-x-2.5";
+                btn.querySelector('span').className = "w-2.5 h-2.5 rounded-full bg-slate-300";
+            }
+        });
+
+        // Update Tutor Name in UI
+        const tutor = simulatedTutors[scenario];
+        document.getElementById('chat-tutor-name').textContent = tutor.name + " (葡萄牙本地人)";
+
+        resetConversation();
+    }
+
+    function resetConversation() {
+        chatHistory = [];
+        const container = document.getElementById('chat-messages-container');
+        container.innerHTML = '';
+
+        const tutor = simulatedTutors[currentScenario];
+        appendChatMessage(tutor.name, tutor.intro, tutor.chineseIntro, 'tutor');
+        speak(tutor.intro);
+    }
+
+    function appendChatMessage(sender, ptText, cnText, role) {
+        const container = document.getElementById('chat-messages-container');
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} w-full animate-fade-in`;
+
+        const isTutor = role === 'tutor';
+        const bgClass = isTutor ? 'bg-white border border-slate-200 text-slate-800' : 'bg-azulejo-600 text-white shadow-md';
+        const roundedClass = isTutor ? 'rounded-2xl rounded-tl-none' : 'rounded-2xl rounded-tr-none';
+
+        wrapper.innerHTML = `
+            <div class="max-w-[80%] space-y-1">
+                <div class="${bgClass} ${roundedClass} p-4 text-xs sm:text-sm">
+                    <p class="font-bold font-serif leading-relaxed">${ptText}</p>
+                    ${cnText ? `<p class="${isTutor ? 'text-slate-500' : 'text-blue-100'} text-xs border-t ${isTutor ? 'border-slate-100' : 'border-white/10'} pt-1.5 mt-1.5 font-sans">${cnText}</p>` : ''}
+                </div>
+                <div class="flex items-center space-x-2 px-1 ${role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <span class="text-[9px] text-slate-400 font-bold">${sender}</span>
+                    <button onclick="speak('${ptText.replace(/'/g, "\\'")}')" class="text-[10px] text-slate-400 hover:text-azulejo-500">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(wrapper);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function usePresetHint(text) {
+        document.getElementById('chat-user-input').value = text;
+        sendChatMessage();
+    }
+
+    async function sendChatMessage() {
+        const inputEl = document.getElementById('chat-user-input');
+        const userText = inputEl.value.trim();
+        if (!userText) return;
+
+        // Clear input field
+        inputEl.value = '';
+
+        // Render User chat bubble
+        appendChatMessage("您 (冒險者)", userText, null, 'user');
+
+        const apiKey = document.getElementById('gemini-key-input').value.trim();
+        const tutor = simulatedTutors[currentScenario];
+
+        if (apiKey) {
+            // CALL REAL GEMINI API (Explorer/Socializer advanced state)
+            try {
+                // Loading bubble indicator
+                appendLoadingBubble();
+
+                const systemPrompt = `You are a friendly Portuguese language tutor playing the role of "${tutor.name}" in a simulated scenario: "${currentScenario}". 
+                You are talking to a learner. Keep your answers brief (1-2 sentences), natural, in Portuguese. 
+                Always include a translation of your response in Traditional Chinese, in a JSON format.
+                Your response must STRICTLY be valid JSON in this format: 
+                {
+                  "portuguese": "Portuguese response text here",
+                  "chinese": "Traditional Chinese translation here"
+                }`;
+
+                const apiURL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                // Formulate conversation history
+                chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+                const payload = {
+                    contents: [
+                        { role: 'user', parts: [{ text: `User says: "${userText}" in response to your previous question. Please reply playing your character in the scenario.` }] }
+                    ],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "portuguese": { "type": "STRING" },
+                                "chinese": { "type": "STRING" }
+                            },
+                            required: ["portuguese", "chinese"]
+                        }
+                    },
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const response = await fetch(apiURL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                removeLoadingBubble();
+
+                const data = await response.json();
+                const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (jsonText) {
+                    const resJson = JSON.parse(jsonText);
+                    appendChatMessage(tutor.name, resJson.portuguese, resJson.chinese, 'tutor');
+                    speak(resJson.portuguese);
+                    
+                    // Reward for active typing & practice
+                    earnRewards(10, 5);
+                } else {
+                    throw new Error("Invalid response format");
+                }
+
+            } catch (err) {
+                removeLoadingBubble();
+                console.error("Gemini API Error, falling back...", err);
+                fallbackSimulatedResponse(userText);
+            }
+        } else {
+            // Run pre-coded script fallback automatically
+            fallbackSimulatedResponse(userText);
+        }
+    }
+
+    function fallbackSimulatedResponse(userText) {
+        appendLoadingBubble();
+        setTimeout(() => {
+            removeLoadingBubble();
+            const tutor = simulatedTutors[currentScenario];
+            const answer = tutor.responses[userText] || tutor.responses["default"];
+
+            appendChatMessage(tutor.name, answer.portuguese, answer.chinese, 'tutor');
+            speak(answer.portuguese);
+
+            // Give slightly smaller reward for preset chat replies
+            earnRewards(5, 2);
+        }, 800);
+    }
+
+    function appendLoadingBubble() {
+        const container = document.getElementById('chat-messages-container');
+        const loader = document.createElement('div');
+        loader.id = 'chat-loading-bubble';
+        loader.className = 'flex justify-start w-full';
+        loader.innerHTML = `
+            <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-none p-4 max-w-[80%] flex items-center space-x-2">
+                <div class="flex space-x-1">
+                    <div class="w-2.5 h-2.5 bg-azulejo-500 rounded-full animate-bounce"></div>
+                    <div class="w-2.5 h-2.5 bg-azulejo-500 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                    <div class="w-2.5 h-2.5 bg-azulejo-500 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                </div>
+                <span class="text-xs text-slate-400">João 正在輸入中...</span>
+            </div>
+        `;
+        container.appendChild(loader);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function removeLoadingBubble() {
+        const loader = document.getElementById('chat-loading-bubble');
+        if (loader) loader.remove();
+    }
+
+    function checkAchievements() {
+        // Achievement 2: Memory master
+        if (gameState.achievements.memoryWon) {
+            const badge = document.getElementById('badge-memory');
+            const status = document.getElementById('badge-memory-status');
+            badge.querySelector('div').className = "w-16 h-16 bg-blue-100 text-azulejo-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform";
+            status.className = "mt-4 bg-emerald-100 text-emerald-800 text-[10px] font-bold py-1 px-3 rounded-full inline-block";
+            status.textContent = "已達成";
+        }
+
+        // Achievement 3: Blitz King
+        if (gameState.achievements.blitzKing) {
+            const badge = document.getElementById('badge-blitz');
+            const status = document.getElementById('badge-blitz-status');
+            badge.querySelector('div').className = "w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform";
+            status.className = "mt-4 bg-emerald-100 text-emerald-800 text-[10px] font-bold py-1 px-3 rounded-full inline-block";
+            status.textContent = "已達成";
+        }
+
+        // Achievement 4: Rich Sailor
+        if (gameState.coins >= 300 && !gameState.achievements.richSailor) {
+            gameState.achievements.richSailor = true;
+            const badge = document.getElementById('badge-rich');
+            const status = document.getElementById('badge-rich-status');
+            badge.querySelector('div').className = "w-16 h-16 bg-yellow-50 text-gold-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl group-hover:scale-110 transition-transform";
+            status.className = "mt-4 bg-emerald-100 text-emerald-800 text-[10px] font-bold py-1 px-3 rounded-full inline-block";
+            status.textContent = "已達成";
+        }
+    }
+
+    /* Start Loop on Window load */
+    window.onload = function() {
+        updateStatsUI();
+        // Load custom voices if ready in browser background speech engine
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+    }
+</script>
+</body>
+</html>
